@@ -4,7 +4,7 @@
   "type": "module",
   "version": "1.0.0",
   "engines": {
-    "node": ">=22.13.0"
+    "node": ">=22.19.0"
   },
   "scripts": {
     "dev": "npm run build && wrangler dev --local",
@@ -30,7 +30,7 @@
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
     "vite": "8.0.13",
-    "wrangler": "4.92.0",
+    "wrangler": "4.176.0",
     "ws": "8.23.3"
   }
 }
