@@ -13,6 +13,8 @@ concurrency:
 
 jobs:
   verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'aeron1120/magungbell'
+    timeout-minutes: 12
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -26,11 +28,14 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Deploy Cloudflare Worker
-        if: github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != ''
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN"
-          npm run db:remote
-          npx wrangler deploy
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --no-install wrangler deploy --keep-vars --tag "git-${GITHUB_SHA:0:12}" --message "main ${GITHUB_SHA}"
+      - name: Verify public map configuration and QR sync
+        env:
+          DEMO_ORIGIN: https://magungbell.a01085519047.workers.dev
+        run: node --test tests/relay.test.mjs

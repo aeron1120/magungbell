@@ -74,9 +74,10 @@ export function DispatchMap({leg,selected,ride,active:tracking,confirmed,blocked
       }catch{}
       if(!live)return;
       setCanSave(!!server.canSave);
-      const key=local||server.key;
+      const shared=!!server.key&&!server.personal;
+      const key=shared?server.key:local||server.key;
       if(!key){change("basic");return}
-      setMode(local?"tab":server.personal?"personal":"site");
+      setMode(shared?"site":local?"tab":"personal");
       if(!mapEl.current)return;
       current=await attachGoogleMap(mapEl.current,key);
       if(!live){current.clear();return}
@@ -156,14 +157,15 @@ export function DispatchMap({leg,selected,ride,active:tracking,confirmed,blocked
     <div className="map-tools">
       <span>{ride&&vehicle?vehicleName[vehicle]+" · "+clock(empty?ride.dispatch:ride.depart)+" → "+clock(empty?ride.pickup:ride.drop):"배차 전 · 탑승 구간"}</span>
       <a href={googleDirections(points)} target="_blank" rel="noopener noreferrer">Google 지도<ExternalLink size={14}/></a>
-      <button onClick={()=>{edit(true);showError("");chooseSaving(false)}}><KeyRound size={15}/>{instance?"연결 설정":"API 키 연결"}</button>
+      {mode==="site"||state==="loading"?null:
+        <button onClick={()=>{edit(true);showError("");chooseSaving(false)}}><KeyRound size={15}/>{instance?"연결 설정":"API 키 연결"}</button>}
     </div>
     {!tracking&&ride&&<button className="preview-run" onClick={()=>preview(true)}><Play size={16} fill="currentColor"/>운행 미리보기</button>}
     <div className="route-credit">
       <span>도로 경로 · <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noreferrer">OSRM</a> / <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap 기여자</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer">지도 수정</a></span>
       <span>{tracking?"도착 예정은 남은 경로와 최근 75초 이내의 모의 주행속도로 갱신합니다.":"도로 기준 예상 시간 · 실시간 교통 미반영"}</span>
     </div>
-    {state==="failed"&&<div className="map-help" role="status">Google 지도 연결에 실패했습니다. 키와 허용 도메인을 확인하세요.</div>}
+    {state==="failed"&&<div className="map-help" role="status">{mode==="site"?(tracking?"Google 지도를 불러오지 못해 같은 경로를 대체 지도에 표시합니다.":"Google 지도를 불러오지 못했습니다. 시연을 시작하면 대체 지도에 경로가 표시됩니다."):"Google 지도 연결에 실패했습니다. 키와 허용 도메인을 확인하세요."}</div>}
     </div>
     {settings&&<Modal title="Google 지도 연결" onClose={()=>{if(!busy)edit(false)}}>
       <div className="map-settings">

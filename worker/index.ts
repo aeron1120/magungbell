@@ -40,7 +40,14 @@ export default {
     }
     if(path==="/api/maps"){
       if(req.method!=="GET")return json({error:"이 시연에서는 개인 키를 서버에 저장하지 않습니다."},403);
-      return json({key:env.GOOGLE_MAPS_BROWSER_KEY?.trim()||null,canSave:false});
+      // Browser keys must reach the map SDK. Avoid serving settings on direct
+      // navigation or on cross-site requests, and never cache the response.
+      const site=req.headers.get("Sec-Fetch-Site");
+      const local=site?site==="same-origin":req.headers.get("Referer")?.startsWith(url.origin+"/");
+      if(!local||req.headers.get("Sec-Fetch-Mode")==="navigate"||(origin&&origin!==url.origin))return json({},403);
+      const settings=json({key:env.GOOGLE_MAPS_BROWSER_KEY?.trim()||null,canSave:false});
+      settings.headers.set("Cross-Origin-Resource-Policy","same-origin");
+      return settings;
     }
     if(path==="/api/day"||path==="/api/lab"){
       if(req.method!=="POST"||!req.headers.get("Content-Type")?.startsWith("application/json")||

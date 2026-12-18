@@ -6,6 +6,17 @@ import { read } from "./load-lib.mjs";
 const base=process.env.DEMO_ORIGIN;
 const privateSite="https://majungbell-cals.aeron-kim.chatgpt.site";
 
+test("Public demo serves the Maps browser configuration to its own app",{skip:!base,timeout:15000},async()=>{
+  const external=await fetch(base+"/api/maps",{headers:{Origin:"https://example.org","Sec-Fetch-Site":"cross-site"}});
+  assert.equal(external.status,403);
+  const cfg=await fetch(base+"/api/maps",{headers:{Referer:base+"/","Sec-Fetch-Site":"same-origin"}});
+  assert.equal(cfg.status,200);
+  assert.equal(cfg.headers.get("cache-control"),"no-store");
+  const body=await cfg.json();
+  assert.equal(body.canSave,false);
+  assert.ok(/^AIza[\w-]{35}$/.test(body.key||""),"Check the Worker Maps browser configuration");
+});
+
 function connect(url,key,origin){
   const socket=new WebSocket(url,["mb1","k."+key],{origin,handshakeTimeout:9000});
   const list=[],waiters=[];

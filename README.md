@@ -38,10 +38,16 @@ npm test
 
 배포된 서버까지 확인하려면 환경 변수 `DEMO_ORIGIN`을 경로와 마지막 슬래시를 제외한 사이트 주소로 설정한 뒤 `npm test`를 실행합니다. 이 검사는 별도 시연 세션을 열어 관제와 단말 두 대의 연결, 권한, 배속 변경과 종료를 확인합니다.
 
-## Cloudflare 배포
+## Cloudflare 자동 배포
 
-현재 계정에서 `npx wrangler login` 후 `npm run deploy`를 실행하면 빌드와 원격 D1 마이그레이션을 거쳐 Worker가 배포됩니다. 새 계정으로 이전할 때는 `npx wrangler d1 create magungbell-demo`로 D1을 만들고 `wrangler.jsonc`의 database_id를 발급받은 ID로 변경합니다.
+[GitHub Actions](https://github.com/aeron1120/magungbell/actions/workflows/deploy.yml)는 `main`에 푸시하거나 PR을 병합하면 의존성 설치, 경로 검사, 타입 검사와 빌드를 거쳐 `magungbell` Worker에 배포합니다. 빌드가 실패하면 기존 배포가 유지됩니다. 배포 후에는 공개 사이트의 Google 지도 설정과 관제·단말의 실시간 연결을 별도로 검사합니다. 같은 워크플로의 **Run workflow**에서 main을 지정해 다시 실행할 수도 있습니다.
 
-GitHub Actions는 main에 변경을 올릴 때 빌드와 경로 검사를 실행합니다. 자동 배포를 켜려면 저장소 Settings → Secrets and variables → Actions에서 배포 계정 ID를 Variables의 `CLOUDFLARE_ACCOUNT_ID`에, Workers와 D1 배포 권한이 있는 토큰을 Secrets의 `CLOUDFLARE_API_TOKEN`에 설정합니다. 이후 Actions에서 수동 실행하거나 main에 변경을 올릴 수 있습니다. 계정 ID 변수가 비어 있으면 배포 단계는 생략합니다.
+- 이 저장소의 Actions 변수 `CLOUDFLARE_ACCOUNT_ID`와 비밀값 `CLOUDFLARE_API_TOKEN`을 사용합니다. 토큰은 마중벨 Worker 하나의 배포 권한으로 제한합니다. 사이트가 사용하는 다른 비밀값은 Cloudflare에서 관리합니다.
+- 자동 배포는 기존 D1과 Durable Object 연결을 유지합니다. D1 테이블 구조를 바꾸는 작업은 별도입니다. 새 스키마가 필요한 변경은 기존 버전과 호환되는 마이그레이션을 먼저 검토하고, D1 권한이 있는 계정에서 `npm run db:remote`로 적용하세요.
+- 다른 계정에서 처음 실행할 때에는 `npx wrangler login` 후 `npx wrangler d1 create magungbell-demo`로 DB를 만들고 `wrangler.jsonc`의 database_id를 교체합니다. `npm run deploy`는 원격 마이그레이션과 수동 배포를 함께 실행합니다.
 
-기본 이동 지도에는 OpenStreetMap을 사용합니다. Google 지도 사용 시 해당 도메인과 Maps JavaScript API에만 사용하도록 제한한 브라우저 키를 `npx wrangler secret put GOOGLE_MAPS_BROWSER_KEY`로 설정합니다. 지도 동작을 위해 이 키는 브라우저로 전달됩니다. 개인용 키나 서버용 비밀 키를 저장소에 커밋하지 마세요.
+## Google 지도
+
+공개 시연의 배차관제와 QR 단말은 Google Maps JavaScript API로 같은 경로를 표시합니다. [Maps Demo Key](https://developers.google.com/maps/documentation/javascript/demo-key)는 시연용으로 사용량 제한이 있습니다. SDK를 불러오지 못하면 주행 중 OpenStreetMap으로 전환합니다. 이동 경로와 시간은 저장된 OSRM 데이터를 사용합니다.
+
+브라우저 키는 Cloudflare의 Production 런타임 비밀값 `GOOGLE_MAPS_BROWSER_KEY`로 설정합니다. 키를 교체하려면 Worker 설정의 Runtime variables and secrets 또는 `npx wrangler secret put GOOGLE_MAPS_BROWSER_KEY`를 사용합니다. 이 값은 지도 실행 시 사용자 브라우저로 전달되므로 서버용 비밀 키를 넣지 마세요. 상용으로 전환할 때에는 공개 사이트 도메인과 Maps JavaScript API로 제한한 브라우저 키를 사용하세요.
