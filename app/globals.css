@@ -628,7 +628,15 @@ dialog::backdrop{background:#0c203e69}
 .guide-card progress{display:block;width:100%;appearance:none;height:5px;overflow:hidden;background:#e4edf6;border-radius:8px;accent-color:#2866b4;margin-bottom:13px}
 .guide-card progress::-webkit-progress-bar{background:#e4edf6}
 .guide-card progress::-webkit-progress-value{background:#2866b4;border-radius:8px}
-.guide-count{color:#5a728a;font-weight:650;font-size:14px}
+.guide-count{display:flex;align-items:center;gap:9px;color:#526a81;font-weight:650;font-size:14px}
+.guide-count a{display:inline-flex;align-items:center;gap:4px;margin-left:auto;color:#405f7e;padding:3px}
+.guide-count a:hover{text-decoration:underline}
+.phone-brand{display:inline-flex;align-items:center;gap:inherit}
+.brand:hover,.bell-logo:hover,.phone-brand:hover{color:#115ca8}
+body:has(.guide-overlay) .brand{position:relative;z-index:1001}
+.practice-note{padding:10px 14px;border-left:3px solid #2a65a9;border-radius:4px;background:#edf5ff;color:#224d7a;font-size:15px}
+.guide-card .guide-link{display:flex;gap:7px;justify-content:center;align-items:center;width:100%;padding:9px 10px;color:#164f92;line-height:1.35;font-weight:700;font-size:15px;border:1px solid #b7cfea;background:#f6faff;border-radius:9px;margin:9px 0 0;min-height:40px}
+.guide-card .guide-link:hover,.guide-card .guide-link:focus-visible{background:#e4effe}
 .guide-count strong{color:#155faf}
 .guide-card h2{font-size:20px;color:#142f4f;font-weight:750;line-height:1.4;margin:4px 0 8px}
 .guide-card p{font-size:16px;color:#344e68;line-height:1.65;margin:0}
@@ -650,6 +658,9 @@ dialog::backdrop{background:#0c203e69}
   .guide-note{font-size:14px;margin:8px 0;padding:7px 8px}
   .guide-actions{margin-top:11px;gap:5px}
   .guide-actions button{min-height:37px;padding:6px 10px;font-size:14px}
+  .guide-card .guide-link{font-size:14px;padding:7px 8px;min-height:36px}
+  .guide-actions button:first-child{white-space:nowrap}
+  .guide-actions button:last-child{max-width:48%}
 }
 @media(prefers-reduced-motion:reduce){.guide-focus{transition:none}}
 

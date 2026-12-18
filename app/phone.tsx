@@ -46,7 +46,7 @@ export function PhoneBoard({hash}:{hash:string}){
   const label=ended?"연결 종료":connected?"관제 연동 중":state==="online"?"관제 대기":pending?"연결 중":"연결 재확인";
   useEffect(()=>{say("")},[frame?.drive.run]);
   return <main className="phone-board">
-    <div className="phone-heading"><b><BusFront size={24}/>마중벨 <span>정류장 단말</span></b>
+    <div className="phone-heading"><b><a className="phone-brand" href="#bookings" aria-label="마중벨 메인" title="메인으로 이동"><BusFront size={24}/>마중벨</a> <span>정류장 단말</span></b>
       <span role="status" className={connected?"online":""}>{connected?<Radio size={17}/>:<WifiOff size={17}/>}{label}</span></div>
     {connected&&drive?.on&&ride?<><div className="phone-lead">
       <div><span>호출번호</span><b>{numberFor(ride.id)}</b></div>

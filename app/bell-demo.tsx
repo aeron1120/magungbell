@@ -236,7 +236,7 @@ export function BellDemo({hash}:{hash:string}){
   const disconnected=ended||relay.state==="error"||(!room&&!phone&&!!error);
   return <div className={"bell-demo"+(phone?" is-phone":"")}>
     <header className="bell-top"><div className="wrap">
-      <div className="bell-logo"><span className="logo"><BusFront size={26}/></span><b>마중벨</b><span>{phone?"정류장 단말":"배차관제"}</span></div>
+      <a className="bell-logo" href="#bookings" aria-label="마중벨 메인" title="메인으로 이동"><span className="logo"><BusFront size={26}/></span><b>마중벨</b><span>{phone?"정류장 단말":"배차관제"}</span></a>
       <div className="bell-tools">
         <span className={"bell-status"+(linked?" online":"")} role="status">{linked?<Radio size={16}/>:<WifiOff size={16}/>}{status}</span>
         {!phone&&room&&index!==0&&<button onClick={()=>show("qr")}><QrCode size={17}/>QR 다시 보기</button>}
@@ -275,7 +275,7 @@ export function BellDemo({hash}:{hash:string}){
         <LiveRide s={state} phone={phone} index={index} skew={skew??0} disabled={disabled} send={submit}/>}
         {!phone&&<div className="bell-foot">
           <span>모의 운행 · 기존 예약과 분리된 1시간 시연입니다.</span>
-          {index<2&&<a href="#tour">기존 예약·배차·통계 안내<ArrowRight size={16}/></a>}
+          {index<2&&<a href="#tour">예약관리부터 운행통계까지 전체 안내<ArrowRight size={16}/></a>}
           {index>=2&&<button className={index===6?"primary":"text-btn"} onClick={()=>index>=5?submit({type:"reset"}):show("reset")} disabled={disabled}>
             <RotateCcw size={16}/>다시 시연</button>}
           <button className="text-btn" onClick={()=>show("exit")}>연결 종료</button>

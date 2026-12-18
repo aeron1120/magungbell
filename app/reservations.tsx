@@ -30,7 +30,7 @@ export function Reservations({day,plan,date,setDate,leg,setLeg,selected,choose,r
   const ride=b?rideFor(plan,b.id):undefined;
   return <>
     <div className="page-title row"><h1>왕복 예약 접수</h1>
-      <button className="outline compact" onClick={add} disabled={busy}><CalendarPlus size={19}/>새 예약</button>
+      <button className="outline compact new-booking" onClick={add} disabled={busy}><CalendarPlus size={19}/>새 예약</button>
     </div>
     <div className="filter-bar">
       <DatePicker date={date} onChange={value=>{setDate(value);setFilter("전체")}}/>
@@ -79,8 +79,8 @@ export function Reservations({day,plan,date,setDate,leg,setLeg,selected,choose,r
   </>;
 }
 
-export function BookingForm({day,date,save,close,busy,fromBell}:{
-  day:Day;date:string;save:(v:Omit<Booking,"id"|"received">)=>Promise<void>;close:()=>void;busy:boolean;fromBell:boolean
+export function BookingForm({day,date,save,close,busy,fromBell,practice=false}:{
+  day:Day;date:string;save:(v:Omit<Booking,"id"|"received">)=>Promise<void>;close:()=>void;busy:boolean;fromBell:boolean;practice?:boolean
 }) {
   const [origin,setOrigin]=useState("A");
   const [place,setPlace]=useState(places[0]);
@@ -105,7 +105,8 @@ export function BookingForm({day,date,save,close,busy,fromBell}:{
     {blocked?<><p>{day.out||day.back?"확정된 배차가 있습니다. 배차관제에서 재검토하거나 다른 운행일을 선택해 주세요.":"시연에서는 하루 최대 6건까지 접수할 수 있습니다. 다른 운행일을 선택해 주세요."}</p>
     <div className="actions end"><button className="primary" onClick={close}>확인</button></div></>:
     <form onSubmit={handle}>
-      <div className="form-top"><CalendarDays size={19}/> {dateLabel(date)} <span>오전 운행 · 시연용 접수</span></div>
+      <div className="form-top"><CalendarDays size={19}/> {dateLabel(date)} <span>{practice?"예약관리 안내 · 접수 연습":"오전 운행 · 시연용 접수"}</span></div>
+      {practice&&<p className="practice-note">서쪽 마을 주민의 왕복 예약 예시입니다. 항목을 바꿔도 좋습니다. 아래에서 접수하면 이 안내에서만 J1으로 표시됩니다.</p>}
       <div className="form-grid">
         <Select label="승차지" value={origin} onChange={setOrigin}>{Object.entries(villages).map(([key,p])=><option key={key} value={key}>{p.title}</option>)}</Select>
         <Select label="목적지" value={place} onChange={setPlace}>{places.map(p=><option key={p}>{p}</option>)}</Select>
@@ -121,7 +122,7 @@ export function BookingForm({day,date,save,close,busy,fromBell}:{
       <p className="muted">승차 가능 09:15~11:00 · 귀가 희망 12:00~18:00</p>
       {problem&&<p className="error" role="alert">{problem}</p>}
       <div className="actions end"><button type="button" className="outline" onClick={close}>취소</button>
-        <button className="primary" disabled={busy}><UsersRound size={19}/>예약 접수</button></div>
+        <button className="primary" disabled={busy}><UsersRound size={19}/>{practice?"예시 예약 접수":"예약 접수"}</button></div>
     </form>}
   </Modal>;
 }

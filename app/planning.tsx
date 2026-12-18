@@ -12,7 +12,7 @@ import {DispatchMap} from "./dispatch-map";
 type CompareProps = PanelProps & {limit:number;setLimit:(cap:number)=>void;policy:Policy;setPolicy:(p:Policy)=>void;
   savePlan:(reopen:boolean)=>Promise<void>};
 const policies:Policy[]=["priority","fifo"];
-export function Planning(props:CompareProps & {stats:boolean}) {
+export function Planning(props:CompareProps & {stats:boolean;showResults?:boolean}) {
   const {day,leg,setLeg,date,selected,choose,limit,setLimit,goto,stats,plans,plan,policy}=props;
   const list=inLeg(day,leg);
   const limits=[30,45,55,60,75,90,120];
@@ -40,7 +40,7 @@ export function Planning(props:CompareProps & {stats:boolean}) {
         <span>{policyName[frozen.policy]} · {frozen.plan.rides.length}건</span>
         <button className="text-btn" onClick={()=>goto("terminal")}>단말에서 보기</button></div>}
       {stats&&plan&&<RunLedger {...props} plan={plan}/>}
-      <details className="explain">
+      <details className="explain" key={props.guided?"sample":"normal"} open={props.guided?!!props.showResults:undefined}>
         <summary>예약별 배차 결과와 산출 기준</summary>
         <div className="scroll"><table className="data"><thead><tr><th>여정</th><th>승차 가능</th><th>접수순 도착</th><th>기한 우선 도착</th><th>대기 변화</th></tr></thead>
           <tbody>{list.map(b=>{
@@ -99,11 +99,12 @@ function Dispatch({plans,day,leg,drive,preview,guided,selected:b,limit,policy,se
       <div className="notice"><Info size={20}/><b>{invalid?"배차 조건 확인":legName[leg]+" 전체"}</b>
         <span>{invalid?limitMessage(plans,limit):plan&&latest?<>{timeRate(plan)!=="기한 없음"&&"기한 내 도착 "+timeRate(plan)+" · "}공차 {km(plan.emptyM)} · 최장 대기 {latest.wait}분</>:""}</span>
         <button className="text-btn" onClick={()=>goto("stats")}>운행통계 보기 →</button></div>
-      <button className="primary wide" disabled={busy||(!frozen&&(invalid||(leg==="back"&&!day.out)))} onClick={()=>{setErr("");setCheck(false);setDialog(true)}}>
+      <button className="primary wide confirm-plan" disabled={busy||(!frozen&&(invalid||(leg==="back"&&!day.out)))} onClick={()=>{setErr("");setCheck(false);setDialog(true)}}>
         {frozen?"배차 재검토":legName[leg]+" 배차 확정"}</button>
     </div>
     {dialog&&<Modal title={frozen?"확정 배차 재검토":legName[leg]+" 배차 확정"} onClose={()=>{if(!busy)setDialog(false)}}>
       {frozen?<p>이 운행일의 {legName[leg]} 배차 {frozen.plan.rides.length}건을 해제하고 다시 비교합니다. 예약은 유지됩니다.</p>:<>
+        {guided&&<p className="practice-note">배차관제 안내 · 예시 4건으로 확정을 연습합니다. 아래에서 기사 수락을 체크하고 확정하면 저장 없이 모의 운행을 시작합니다.</p>}
         <p>{policyName[policy]} 기준으로 {plan?.rides.length}건을 함께 확정합니다. 확정 후 지도에서 {b.id} 차량 시연이 자동 재생됩니다.</p>
         <table className="data confirm-table"><thead><tr><th>여정</th><th>차량</th><th>배차 출발</th><th>승차</th><th>도착</th></tr></thead><tbody>
         {plan?.rides.map(r=><tr key={r.id}><td>{r.id}</td><td>{r.vehicle}</td><td>{clock(r.dispatch)}</td><td>{clock(r.pickup)}</td><td>{clock(r.arrival)}</td></tr>)}</tbody></table>
@@ -111,7 +112,7 @@ function Dispatch({plans,day,leg,drive,preview,guided,selected:b,limit,policy,se
           {leg==="out"?"시연용 기사 수락 확인":"시연용 귀가 연락 및 기사 수락 확인"}</label></>}
       {err&&<p className="error" role="alert">{err}</p>}
       <div className="actions end"><button className="outline" disabled={busy} onClick={()=>setDialog(false)}>취소</button>
-      <button className="primary" disabled={busy||(!frozen&&!check)} onClick={commit}>{frozen?"확정 해제":"배차 확정"}</button></div>
+      <button className="primary" disabled={busy||(!frozen&&!check)} onClick={commit}>{frozen?"확정 해제":guided?"예시 배차 확정":"배차 확정"}</button></div>
     </Modal>}
   </>;
 }
