@@ -37,5 +37,6 @@ jobs:
           npx --no-install wrangler deploy --keep-vars --tag "git-${GITHUB_SHA:0:12}" --message "main ${GITHUB_SHA}"
       - name: Verify public map configuration and QR sync
         env:
+          EXPECTED_COMMIT: ${{ github.sha }}
           DEMO_ORIGIN: https://magungbell.a01085519047.workers.dev
         run: node --test tests/relay.test.mjs

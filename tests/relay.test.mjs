@@ -1,10 +1,26 @@
 import WebSocket from "ws";
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { before, test } from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
 import { read } from "./load-lib.mjs";
 
 const base=process.env.DEMO_ORIGIN;
 const privateSite="https://majungbell-cals.aeron-kim.chatgpt.site";
+
+// Wrangler can return before the new build reaches the runner's edge location.
+// Wait for this commit before opening a test room or checking access control.
+before(async()=>{
+  if(!base||!process.env.EXPECTED_COMMIT)return;
+  const expected="git-"+process.env.EXPECTED_COMMIT.slice(0,12);
+  const deadline=Date.now()+75000;
+  do {
+    const version=await fetch(base+"/api/version",{cache:"no-store",signal:AbortSignal.timeout(5000)})
+      .then(r=>r.ok?r.json():null).catch(()=>null);
+    if(version?.tag===expected)return;
+    await delay(2000);
+  }while(Date.now()<deadline);
+  throw new Error("Cloudflare did not serve "+expected+" in time");
+});
 
 test("Public demo serves the Maps browser configuration to its own app",{skip:!base,timeout:15000},async()=>{
   const external=await fetch(base+"/api/maps",{headers:{Origin:"https://example.org","Sec-Fetch-Site":"cross-site"}});

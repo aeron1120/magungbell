@@ -6,6 +6,7 @@ interface Bindings{
   DB:D1Database;
   RIDES:DurableObjectNamespace<RideSession>;
   ASSETS:Fetcher;
+  CF_VERSION_METADATA:WorkerVersionMetadata;
   GOOGLE_MAPS_BROWSER_KEY?:string;
 }
 declare global {
@@ -22,6 +23,7 @@ const json=(data:unknown,status=200,origin="")=>Response.json(data,{status,heade
 export default {
   async fetch(req:Request,env:Bindings):Promise<Response>{
     const url=new URL(req.url),path=url.pathname,origin=req.headers.get("Origin");
+    if(path==="/api/version"&&req.method==="GET")return json({tag:env.CF_VERSION_METADATA?.tag??null});
     if(path==="/api/connect"){
       if(req.method!=="POST"||!allowed(url,origin))return json({error:"허용되지 않은 연결입니다."},403);
       const id=env.RIDES.newUniqueId();
