@@ -27,7 +27,7 @@ export default {
     if(path==="/api/connect"){
       if(req.method!=="POST"||!allowed(url,origin))return json({error:"허용되지 않은 연결입니다."},403);
       const id=env.RIDES.newUniqueId();
-      const result=await env.RIDES.get(id).fetch("https://internal/start",{method:"POST"});
+      const result=await env.RIDES.get(id).fetch("https://internal/start"+(url.searchParams.get("mode")==="bell"?"?mode=bell":""),{method:"POST"});
       if(!result.ok)return json({error:"연결을 준비할 수 없습니다."},503,origin!);
       return json({id:id.toString(),...await result.json<object>()},200,origin!);
     }

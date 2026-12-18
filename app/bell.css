@@ -1,0 +1,182 @@
+/* Two-device dispatch. Keep the large station controls independent of desktop tables. */
+.bell-demo{min-height:100dvh;background:#f6f9fc;color:#142f4f;--call:#135da5;--success:#006957}
+.bell-top{background:#fff;border-bottom:1px solid #cbd9e6}
+.bell-top>.wrap,.bell-logo,.bell-tools,.bell-title,.bell-title>div,.bell-status,.bell-foot,.bell-foot a,.bell-overline,.bell-tip,.bell-record,.bell-run,.bell-count,.bell-count>div,.bell-count>b,.bell-qr>div,.bell-qr a,.bell-qr b,.bell-hints span,.bell-confirm,.bell-confirm label,.fleet b,.waiting-flag{display:flex;align-items:center}
+.bell-top>.wrap,.bell-title,.bell-run,.bell-count,.bell-confirm{justify-content:space-between}
+.bell-top>.wrap{min-height:73px;gap:12px}
+.bell-logo{gap:10px;color:#1b416e}
+.bell-logo>b{font-size:29px;letter-spacing:-.055em}
+.bell-logo>span:last-child{padding-left:17px;margin-left:7px;border-left:1px solid #b4c4d3;font-size:20px;font-weight:600}
+.bell-tools{gap:21px;color:#234b71}
+.bell-tools button{min-height:42px}
+.bell-tools .bell-help{width:40px}
+.bell-status,.waiting-flag{gap:7px;background:#edf2f9;border-radius:30px;font-size:15px;font-weight:700;padding:7px 13px;color:#365875}
+.bell-status.online{color:#006757;background:#e2f4ed}
+.bell-title{gap:10px;margin:24px 0 17px}
+.bell-title>div{gap:18px;flex-wrap:wrap}
+.bell-title h1{font-size:29px;line-height:1.3;letter-spacing:-.045em;font-weight:780}
+.bell-title span{font-size:16px;color:#536b82}
+.bell-demo .text-btn,.bell-foot a{background:transparent;color:#205687;font-size:16px;font-weight:650;gap:6px}
+.bell-steps{margin-bottom:17px}
+.bell-steps ol{display:flex;align-items:center;justify-content:space-between;gap:2px;background:#fff;border:1px solid #cbd9e6;padding:17px 21px;border-radius:9px}
+.bell-steps li{font-size:16px;display:flex;align-items:center;gap:8px;color:#5f7388;font-weight:600}
+.bell-steps li:not(:last-child){flex:1}
+.bell-steps li:not(:last-child):after{content:"";height:1px;flex:1;background:#d6e1ec;margin:0 7px 0 2px}
+.bell-steps li b{width:28px;height:28px;border-radius:50%;background:#ebf0f6;display:grid;place-items:center;font-size:14px}
+.bell-steps .now{color:var(--call);font-weight:800}
+.bell-steps .now b{color:white;background:var(--call);box-shadow:0 0 0 4px #e6f0fb}
+.bell-steps .past{color:var(--success)}
+.bell-steps .past b{background:#daf3ea}
+.bell-tip{font-size:16px;background:#e9f3ff;line-height:1.48;border-left:4px solid var(--call);padding:13px 14px 13px 19px;gap:19px;margin-top:12px}
+.bell-tip strong{color:#104f8a;white-space:nowrap}
+.bell-tip button{margin-left:auto;background:transparent;min-width:26px;align-self:flex-start;min-height:24px;color:#416589}
+.bell-duo{display:grid;grid-template-columns:1fr 1.25fr;background:#fff;border-radius:11px;border:1px solid #c7d6e2;overflow:hidden}
+.bell-duo section{padding:clamp(23px,3vw,38px);min-width:0}
+.bell-duo section+section{border-left:1px solid #cbd9e6}
+.bell-duo .bell-scan{padding:22px;display:grid;place-items:center}
+.bell-qr{display:flex;flex-direction:column;align-items:center;font-variant-numeric:tabular-nums}
+.bell-qr .qr-paper{margin:0 auto 11px;border-radius:9px;overflow:hidden;background:#fff}
+.bell-qr .qr-paper svg{width:min(282px,34dvh,65vw);height:auto}
+.bell-qr b{font-size:17px;color:var(--success);gap:8px}
+.bell-qr small{font-size:14px;color:#50667b;margin:3px 0 13px}
+.bell-qr>div{gap:24px}
+.bell-qr>div a,.bell-qr button{font-size:16px;font-weight:650;min-height:36px;gap:6px;color:var(--call)}
+.bell-qr>div a:hover,.bell-qr button:hover,.bell-foot a:hover{text-decoration:underline}
+.bell-instructions{display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.bell-overline{color:var(--call);gap:8px;font-size:16px;font-weight:750}
+.bell-duo h2{font-size:clamp(21px,2.05vw,28px);line-height:1.4;margin:10px 0 13px;font-weight:780;letter-spacing:-.04em}
+.bell-instructions p,.bell-pending p{color:#435e78;font-size:18px;line-height:1.65}
+.bell-hints{width:100%;padding-top:19px;border-top:1px solid #dce5ee;margin:22px 0 7px;display:grid;gap:15px}
+.bell-hints span{gap:13px;font-weight:650;font-size:17px}
+.bell-hints svg{width:21px;color:#2167a8}
+.bell-instructions .text-btn{margin-top:14px}
+.bell-foot{gap:23px;margin:17px 0;padding-bottom:20px;flex-wrap:wrap}
+.bell-foot>span{margin-right:auto;font-size:15px;color:#5a6e82}
+.bell-foot>.text-btn:last-child{color:#536a80}
+.bell-receipt{display:grid;gap:0;border-top:2px solid #214a74;width:100%}
+.bell-receipt>div{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:49px;border-bottom:1px solid #d8e2ec;padding:8px}
+.bell-receipt dt{font-size:16px;color:#506781}
+.bell-receipt dd{font-size:18px;font-weight:690}
+.bell-receipt>div:first-child dd{font-size:27px;color:var(--call);font-weight:790}
+.dispatch-confirm section:first-child .bell-overline{color:#00715a}
+.fleet,.bell-times{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.fleet button{flex-direction:column;gap:4px;align-items:start;border:1px solid #b1c4d6;padding:13px 17px;border-radius:7px}
+.fleet button[aria-pressed=true]{background:#f0f7ff;border-color:var(--call);box-shadow:inset 0 0 0 1px var(--call);color:#0b5397}
+.fleet b{font-size:19px;gap:7px;font-weight:750}
+.fleet span,.bell-times span{color:#536b82;font-size:15px;font-weight:500}
+.bell-times{grid-template-columns:1.5fr 1fr 1fr;margin:22px 0 11px}
+.bell-times b{display:block;margin-top:2px;font-weight:750;font-size:20px}
+.bell-note{font-size:15px;color:#536981;line-height:1.55}
+.bell-confirm{margin-top:22px;gap:22px}
+.bell-confirm label{gap:9px;font-weight:650}
+.bell-confirm select,.bell-form select{border:1px solid #98afc7;border-radius:6px;background:#fff;appearance:auto;padding:8px;min-height:50px;font-weight:620;font-size:18px;color:#153a60}
+.bell-primary{background:var(--call);color:white;border-radius:7px;font-weight:720;min-height:54px;font-size:20px;width:100%;padding:10px 16px;gap:11px}
+.bell-primary:hover{background:#0c4885}
+.bell-confirm .bell-primary{width:auto;flex:1}
+.bell-run{background:#fff;padding:12px 17px;margin-bottom:12px;border:1px solid #cad8e6;border-left:4px solid var(--call);border-radius:6px;gap:16px}
+.bell-run b,.bell-run strong{font-size:19px}
+.bell-run span{font-size:16px;color:#465d75;margin-left:19px}
+.bell-run strong{color:var(--call);margin-left:auto}
+.bell-run.good{border-left-color:var(--success)}
+.bell-run.good strong{color:var(--success)}
+.bell-run .outline{font-size:15px;padding:6px 13px;min-height:39px}
+.bell-record{padding:11px 0;gap:12px 19px;border-bottom:1px solid #cad8e6;color:#4a637a;font-size:15px;flex-wrap:wrap}
+.bell-record span{font-weight:620;color:#203f62}
+.bell-demo .bell-hold .station-headline{font-size:23px;line-height:1.3;font-weight:760;color:var(--success)}
+.bell-hold p{font-size:16px;line-height:1.5}
+.bell-help-list{display:grid;gap:9px;margin:12px 0;max-height:58dvh;overflow:auto}
+.bell-help-list li{line-height:1.5;font-size:15px;padding:9px 12px;border-left:3px solid #c7d5e2;color:#475e74}
+.bell-help-list li[aria-current]{background:#eaf4ff;color:#104b83;border-color:var(--call)}
+.bell-help-list b{display:block;font-size:16px}
+.bell-demo.is-phone{background:white}
+.bell-demo.is-phone .bell-top>.wrap{max-width:1008px}
+.bell-phone.phone-board{min-height:auto}
+.bell-phone .bell-steps{margin:0 auto;max-width:650px}
+.bell-form,.bell-pending{margin:0 auto;max-width:510px;padding:clamp(18px,4dvh,36px) 6px 16px}
+.bell-form h1,.bell-pending h1{font-weight:800;font-size:clamp(25px,6vw,32px);line-height:1.4;margin:5px 0 20px;letter-spacing:-.045em}
+.bell-form label{display:grid;gap:7px;color:#355574;font-weight:670;font-size:17px;margin-bottom:17px}
+.bell-form select{padding:10px 12px;min-height:55px;width:100%;font-size:20px}
+.bell-count{margin:20px 0 24px;gap:10px}
+.bell-count>b{gap:7px;font-size:18px}
+.bell-count>div{gap:17px}
+.bell-count button{width:46px;height:46px;border-radius:8px;border:1px solid #9eb6ce;font-size:25px;color:var(--call)}
+.bell-count strong{font-size:21px}
+.bell-primary.ring,.bell-primary.board-now{font-size:24px;min-height:69px;border-radius:11px}
+.bell-primary.ring{box-shadow:0 5px 0 #0b4075;margin-bottom:22px}
+.bell-primary.ring:active{transform:translateY(3px);box-shadow:0 2px 0 #0b4075}
+.bell-primary.board-now{background:#00735c;margin:0 0 12px;min-height:58px}
+.bell-form .bell-note,.bell-pending{text-align:center}
+.pending-icon{margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;color:#00735c;width:74px;height:74px;background:#e1f5ef}
+.bell-pending h1{margin-bottom:6px}
+.bell-pending .bell-receipt{margin:22px 0}
+.waiting-flag{justify-content:center;width:fit-content;margin:auto;font-size:17px;padding:9px 20px}
+.bell-phone .bell-run{margin-top:11px}
+.bell-phone .bell-run strong{font-size:17px}
+.bell-phone .bell-run span{font-size:15px}
+@media(max-width:960px){
+ .bell-steps ol{padding:15px 10px}
+ .bell-steps li{font-size:14px;gap:5px}
+ .bell-steps li b{width:22px;height:22px;font-size:12px}
+ .bell-duo section{padding:21px}
+ .bell-run{flex-wrap:wrap;gap:6px}
+ .bell-run span{display:block;margin-left:0}
+ .bell-confirm{flex-wrap:wrap;gap:10px}
+ .bell-confirm label{font-size:14px}
+ .bell-confirm select{font-size:15px}
+ .bell-times b,.fleet b{font-size:16px}
+ .fleet button{padding:11px}
+}
+@media(max-width:760px){
+ .bell-top>.wrap{min-height:60px;width:94%;gap:5px}
+ .bell-logo{gap:6px}
+ .bell-logo .logo{width:28px;height:28px}
+ .bell-logo .logo svg{width:21px;height:21px}
+ .bell-logo>b{font-size:21px}
+ .bell-logo>span:last-child{font-size:15px;margin:0;padding-left:7px}
+ .bell-tools{gap:6px}
+ .bell-tools .bell-help{width:30px}
+ .bell-tools button{font-size:13px;gap:4px}
+ .bell-status{font-size:13px;padding:6px 8px;gap:4px}
+ .bell-steps ol{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+ .bell-steps li{font-size:0;justify-content:center;gap:0}
+ .bell-steps li:not(:last-child):after{display:none}
+ .bell-steps li b{width:25px;height:25px;font-size:14px}
+ .bell-tip{display:grid;grid-template-columns:1fr auto;gap:3px 6px;padding:10px 12px;font-size:15px}
+ .bell-tip span{grid-row:2;grid-column:1/-1}
+ .bell-tip button{grid-row:1;grid-column:2}
+ .bell-title{margin:16px 0}
+ .bell-title h1{font-size:23px}
+ .bell-title span{display:none}
+ .bell-duo{grid-template-columns:1fr}
+ .bell-duo section+section{border:0;border-top:1px solid #cbd9e6}
+ .bell-duo.setup .bell-instructions{grid-row:1}
+ .bell-duo .bell-scan{padding:8px 14px 18px}
+ .bell-hints{display:none}
+ .bell-instructions p{font-size:16px}
+ .bell-foot{gap:13px}
+ .bell-foot>span{width:100%}
+ .bell-run{padding:9px 10px;gap:3px}
+ .bell-run b{font-size:17px}
+ .bell-run strong{margin:0;width:100%;font-size:16px}
+ .bell-run span{font-size:14px}
+ .bell-phone .bell-run>div{display:flex;justify-content:space-between;gap:5px;width:100%;align-items:center;flex-wrap:wrap}
+ .bell-phone .bell-run span{font-size:14px}
+ .bell-phone .tracking .map-window{height:clamp(165px,25dvh,245px);min-height:165px}
+ .bell-phone .tracking .station-headline{font-size:20px}
+ .bell-phone .tracking .trip-header{padding:8px}
+ .bell-phone .tracking .trip-panel{padding:10px;gap:7px}
+ .bell-phone .trip-header .trip-identity b{font-size:14px}
+ .bell-phone .tracking .trip-options .trip-clock{font-size:0}
+ .bell-phone .tracking .trip-clock b{font-size:16px}
+ .bell-phone .trip-summary span:last-child{font-size:13px}
+}
+@media(max-width:380px){
+ .bell-tools .bell-status svg,.bell-host .bell-title span,.bell-demo:not(.is-phone) .bell-logo>span:last-child{display:none}
+ .bell-logo>b{font-size:19px}
+ .bell-logo>span:last-child{font-size:14px}
+ .bell-count{gap:5px}
+ .bell-count>div{gap:10px}
+ .bell-count button{width:42px;height:42px}
+ .bell-times{gap:5px}
+ .bell-times span{font-size:14px}
+}

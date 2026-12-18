@@ -44,7 +44,7 @@ export function usePlayer(ride:Ride|undefined,drive:Drive|null,ready:boolean,rem
     if(elapsed(drive)>=total)seek(0,false);
     else send({paused:!paused});
   };
-  return {trip,motion,speed,setSpeed,playing,paused,ready,large,enlarge,seek,toggle};
+  return {bell:drive?.bellLeg,trip,motion,speed,setSpeed,playing,paused,ready,large,enlarge,seek,toggle};
 }
 type Player=ReturnType<typeof usePlayer>;
 export function StationLink({demo=false,short=false}:{demo?:boolean;short?:boolean}){
@@ -61,10 +61,10 @@ export function TripHeader({player:p,confirmed,close,station,drive}:{player:Play
       <span>{station?"관제 연동":confirmed?"확정 배차 시연":"배차 미리보기"}</span></div>
     <div className="trip-options">
       <span className="trip-clock">시연 시각 <b>{hms(m.now)}</b></span>
-      {!station&&<><PairButton short/><StationLink short demo={drive.demo}/></>}
+      {!station&&!p.bell&&<><PairButton short/><StationLink short demo={drive.demo}/></>}
       {!station&&!confirmed&&!p.large&&<button onClick={close}>미리보기 종료</button>}
-      <button onClick={()=>p.enlarge(!p.large)} aria-pressed={p.large}>
-        {p.large?<Shrink size={17}/>:<Expand size={17}/>}{p.large?"발표 종료":"발표 모드"}</button>
+      {!p.bell&&<button onClick={()=>p.enlarge(!p.large)} aria-pressed={p.large}>
+        {p.large?<Shrink size={17}/>:<Expand size={17}/>}{p.large?"발표 종료":"발표 모드"}</button>}
     </div>
   </div>;
 }
@@ -73,8 +73,16 @@ export function PlayerControls({player:p,resetView,station}:{player:Player;reset
   if(!m||!t)return null;
   const r=t.ride,stop=stopName(m.empty?r.start:r.end);
   const label=m.empty?"승차지":"하차지";
-  const value=m.time/t.total*100;
-  const replay=()=>{resetView();p.seek(0,false)};
+  const start=p.bell==="boarded"?t.depart:0;
+  const end=p.bell&&p.bell!=="boarded"?t.pickup:t.total;
+  const value=(m.time-start)/(end-start)*100;
+  if(p.bell==="arrived")return <div className="trip-panel bell-hold">
+    <b className="station-headline">승차지에 도착했습니다</b>
+    <div className="telemetry"><div><span>남은 거리</span><strong>0 m</strong></div><div><span>남은 시간</span><strong>0초</strong></div>
+    <div><span>승차지 도착 시각</span><strong>{hms(t.start+t.pickup)}</strong></div></div>
+    <p>{station?"차량 번호를 확인한 뒤 탑승 완료를 눌러 주세요.":"단말에서 탑승을 확인할 때까지 차량이 기다립니다."}</p>
+  </div>;
+  const replay=()=>{resetView();p.seek(start,false)};
   return <div className="trip-panel" aria-label="도로 경로 시뮬레이션">
     {station&&<div className="station-headline">{m.done?"도착했습니다":m.boarding?"차량이 도착했습니다. 탑승해 주세요":m.empty?"차량이 오고 있습니다":"목적지로 이동 중입니다"}</div>}
     <div className="trip-status"><span className={p.playing?"running":""}>{!p.ready?"지도 준비 중":m.done?m.status:p.paused?"일시정지":m.status}</span>
@@ -87,11 +95,11 @@ export function PlayerControls({player:p,resetView,station}:{player:Player;reset
       <div><span>{label} {m.done?"도착":"도착 예정"}</span><strong>{hms(m.next)}</strong></div>
     </div>
     <div className="trip-scrubber">
-      <span>{hms(t.start).slice(0,5)}</span>
+      <span>{hms(t.start+start).slice(0,5)}</span>
       <input aria-label="운행 시연 위치" aria-valuetext={hms(m.now)+" "+m.status}
-        type="range" min="0" max={t.total} value={Math.floor(m.time)} step="1"
+        type="range" min={start} max={end} value={Math.floor(m.time)} step="1"
         onChange={e=>p.seek(Number(e.target.value))} style={{background:"linear-gradient(to right, #1766ac "+value+"%, #d1dfec "+value+"%)"}}/>
-      <span>{hms(t.start+t.total).slice(0,5)}</span>
+      <span>{hms(t.start+end).slice(0,5)}</span>
     </div>
     <div className="player-actions">
       <button className="play-toggle" disabled={!p.ready} onClick={m.done?replay:p.toggle}>
@@ -104,7 +112,7 @@ export function PlayerControls({player:p,resetView,station}:{player:Player;reset
     </div>
     <div className="trip-summary">
       <span>하차까지 <b>{distance(m.roadLeft)}</b> · 목적지 도착 {t.walk?"(도보 "+t.walk/60+"분 포함) ":""}<b>{hms(m.final)}</b></span>
-      <span>{p.speed}배속 재생 길이 {duration(t.total/p.speed)} · GPS 미연동</span>
+      <span>{p.speed}배속 {p.bell?"구간":"재생"} 길이 {duration((end-start)/p.speed)} · GPS 미연동</span>
     </div>
   </div>;
 }

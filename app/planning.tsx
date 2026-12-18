@@ -20,7 +20,7 @@ export function Planning(props:CompareProps & {stats:boolean}) {
   const chosen=selected??list[0];
   const frozen=day[leg];
   return <>
-    <div className="page-title row"><h1>{stats?"운행통계":"배차관제"}</h1><div className="dispatch-tools">{!stats&&chosen&&plan&&<PairButton/>}<span className="date-label">{dateLabel(date)}</span></div></div>
+    <div className="page-title row"><h1>{stats?"운행통계":"배차관제"}</h1><div className="dispatch-tools">{!stats&&<PairButton startCall/>}<span className="date-label">{dateLabel(date)}</span></div></div>
     <div className="filter-bar planner-filters">
       <LegPicker leg={leg} setLeg={setLeg}/>
       {stats?<div className="quick">예약 <b>{list.length}건 · {passengers(list)}명</b></div>:

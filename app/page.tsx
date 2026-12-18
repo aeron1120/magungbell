@@ -11,6 +11,7 @@ import {activate,clearDrive,matches,readDrive,useDrive,type Selection} from "./d
 import {StationLink} from "./ride-player";
 import {PhoneBoard} from "./phone";
 import {PairHost} from "./pairing";
+import {BellDemo} from "./bell-demo";
 import {Guide,guideSteps} from "./guide";
 
 const pages=["bookings","dispatch","stats","terminal","terminal-demo","lab","lab-seats"];
@@ -25,6 +26,7 @@ export default function Home(){
     window.addEventListener("hashchange",sync);sync();
     return ()=>window.removeEventListener("hashchange",sync);
   },[]);
+  if(hash==="#tutorial"||hash==="#call"||hash.startsWith("#stop/"))return <BellDemo key={hash} hash={hash}/>;
   return hash.startsWith("#phone/")?<PhoneBoard key={hash} hash={hash}/>:<Dashboard/>;
 }
 function Dashboard(){
@@ -92,14 +94,14 @@ function Dashboard(){
     if(route==="terminal-demo"&&!guided&&!readDrive(true))goto("terminal");
   },[route,guided,feed]);
   function finishGuide(){
-    if(location.hash==="#tutorial")history.replaceState(history.state,"","#dispatch");
+    if(location.hash==="#tour")history.replaceState(history.state,"","#dispatch");
     clearDrive(true);setStep(-1);
     requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>(".tour-trigger")?.focus({preventScroll:true}));
   }
   useEffect(()=>{
     function sync(){
       const key=window.location.hash.slice(1);
-      if(key==="tutorial"){setPage("dispatch");setStep(0)}
+      if(key==="tour"){setPage("dispatch");setStep(0)}
       else {setPage(pages.includes(key)?key:"bookings");setStep(-1)}
       setManual(false);
       setModal(openBell.current&&key==="bookings"?"bell":"");
@@ -135,7 +137,7 @@ function Dashboard(){
   }
   useEffect(()=>{
     const saved=readDrive();
-    if(saved&&["#terminal","#dispatch","#stats","#tutorial"].includes(location.hash)){
+    if(saved&&["#terminal","#dispatch","#stats","#tour"].includes(location.hash)){
       setLeg(saved.leg);setLimit(saved.limit);setPolicy(saved.policy);choose(saved.id);
       save("get",{},saved.date).catch(e=>setIssue(e.message));
     }else reload(defaultDate);
@@ -174,7 +176,7 @@ function Dashboard(){
           {!terminal&&<a href="#terminal"><Monitor/>정류장 단말</a>}
           {!terminal&&!isLab&&<StationLink demo={demo}/>}
           {!isLab&&<a href="#lab"><Database/>통신·SQL 실습</a>}
-          {route!=="terminal-demo"&&<button className="tour-trigger" aria-label="사용 안내 보기" title="발표 튜토리얼" onClick={()=>{setStep(0);setMessage("")}}><CircleHelp/></button>}
+          {route!=="terminal-demo"&&<button className="tour-trigger" aria-label="사용 안내 보기" title="발표 튜토리얼" onClick={()=>goto("tutorial")}><CircleHelp/></button>}
         </div>
       </div>
       <nav aria-label={subtitle}><div className="wrap navlinks">

@@ -44,11 +44,12 @@ export function DispatchMap({leg,selected,ride,active:tracking,confirmed,blocked
   useEffect(()=>{
     if(session&&!guided&&!station)surface.current?.scrollIntoView({block:"start",behavior:"instant"});
   },[session,guided,station]);
-  const empty=motion?motion.empty:!!ride&&ride.emptyM>0&&emptyKey===mapKey;
+  const held=drive?.bellLeg==="arrived";
+  const empty=motion?(held||motion.empty):!!ride&&ride.emptyM>0&&emptyKey===mapKey;
   const from=empty&&ride?ride.from:leg==="out"?selected.origin:"H";
   const to=empty&&ride?ride.start:leg==="out"?"H":selected.origin;
   const shape=road(from,to);
-  const path=useMemo(()=>motion?.track.path??roadPath(shape),[shape,motion?.track]);
+  const path=useMemo(()=>held&&trip?.approach?trip.approach.path:motion?.track.path??roadPath(shape),[shape,motion?.track,held,trip]);
   const points=useMemo(()=>[
     {pos:path[0],name:stopTitles[from],role:empty?"공차 출발":"승차"},
     {pos:path[path.length-1],name:stopTitles[to],role:empty?"승차지 도착":"하차"}
@@ -91,8 +92,8 @@ export function DispatchMap({leg,selected,ride,active:tracking,confirmed,blocked
     instance?.draw(points,color,path,marker);
   },[instance,points,path,color,marker]);
   useEffect(()=>{
-    if(instance&&motion)instance.move(motion.pos,motion.index);
-  },[instance,motion]);
+    if(instance&&motion)instance.move(motion.pos,held?path.length-1:motion.index);
+  },[instance,motion,held,path]);
   function zoom(i:number){
     focus(i);
     if(!instance)return;
@@ -136,9 +137,9 @@ export function DispatchMap({leg,selected,ride,active:tracking,confirmed,blocked
     {tracking&&drive&&<TripHeader drive={drive} station={station} player={player} confirmed={confirmed} close={()=>preview(false)}/>}
     <div className="road-view">
     <div className="stage-buttons" role="group" aria-label="지도 구간 선택">
-      <button aria-pressed={empty} disabled={!ride?.emptyM} onClick={()=>jump(true)}>
+      <button aria-pressed={empty} disabled={!ride?.emptyM||drive?.bellLeg==="boarded"||held} onClick={()=>jump(true)}>
         공차 이동 <b>{ride?ride.emptyM?km(ride.emptyM)+" · "+ride.emptyMin+"분":"이동 없음":"—"}</b></button>
-      <button aria-pressed={!empty} onClick={()=>jump(false)}>
+      <button disabled={!!drive?.bellLeg&&drive.bellLeg!=="boarded"} aria-pressed={!empty} onClick={()=>jump(false)}>
         승객 탑승 <b>{km(ride?.loadedM??shape.meters)} · {ride?.driveMin??driveMinutes(shape)}분</b></button>
     </div>
     <div className="map-window">

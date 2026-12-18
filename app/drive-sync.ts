@@ -7,7 +7,7 @@ export type Selection={
   date:string;leg:Leg;id:string;policy:Policy;limit:number;revision:number;
   run:string;total:number;confirmed:boolean;demo:boolean;
 };
-export type Drive=Selection&{on:boolean;speed:number;paused:boolean;at:number;offset:number};
+export type Drive=Selection&{bellLeg?:"coming"|"arrived"|"boarded";stopAt?:number;on:boolean;speed:number;paused:boolean;at:number;offset:number};
 const signal="mb-journey-update";
 const storeKey=(demo:boolean)=>"mb.drive.2."+getKey("mb.workspace")+(demo?".tour":"");
 const rates=[1,10,30,60,120,300];
@@ -26,7 +26,7 @@ export function matches(a:Drive|null,b:Selection){
 // Store commands only, never animation frames. A late-joining or background
 // tab computes the same simulated second using the shared wall-clock anchor.
 export function elapsed(d:Drive,at=Date.now()){
-  return Math.min(d.total,Math.max(0,d.offset+(d.paused||!d.on?0:Math.max(0,at-d.at)*d.speed/1000)));
+  return Math.min(d.stopAt??d.total,Math.max(0,d.offset+(d.paused||!d.on?0:Math.max(0,at-d.at)*d.speed/1000)));
 }
 function publish(d:Drive){
   localStorage.setItem(storeKey(d.demo),JSON.stringify(d));

@@ -8,9 +8,11 @@ import {useRelay,relayOrigin,roomStorage,type Session} from "@/lib/remote";
 import {Modal} from "./ui";
 
 const event="mb-show-qr";
-export function PairButton({short=false}:{short?:boolean}){
-  return <button type="button" className="pair-button" aria-label="휴대폰 QR 연결" title="휴대폰으로 정류장 단말 열기"
-    onClick={()=>window.dispatchEvent(new Event(event))}><QrCode size={18}/>{short?"QR":"휴대폰 연결"}</button>;
+export function PairButton({short=false,startCall=false}:{short?:boolean;startCall?:boolean}){
+  if(startCall)return <button type="button" className="pair-button" aria-label="휴대폰 QR 연결" title="호출벨부터 탑승까지 시연"
+    onClick={()=>{location.hash="call"}}><QrCode size={18}/>휴대폰 연결</button>;
+  return <button type="button" className="pair-button" aria-label="기존 운행 공유 QR" title="현재 운행을 단말에 공유"
+    onClick={()=>window.dispatchEvent(new Event(event))}><QrCode size={18}/>{short?"운행 공유":"운행 공유 QR"}</button>;
 }
 export function PairHost({spec,drive,ride,guided}:{spec:Selection;drive:Drive|null;ride?:Ride;guided:boolean}){
   const [room,setRoom]=useState<Session>();
